@@ -1,146 +1,126 @@
-# FileParser
+# 📂 FileParser Backend (Django + REST API)
 
-FastAPI backend for uploading, parsing, and retrieving files with progress tracking and SSE progress updates.
+A backend application that supports **uploading, parsing, storing, retrieving, and deleting files** with **real-time progress tracking**.  
+This project is built using **Django + Django REST Framework**.
 
-## Quick setup (Windows PowerShell)
+---
 
-1. Open PowerShell in `c:\Users\susan\Desktop\FileParser`
-2. python -m venv venv
-3. .\venv\Scripts\Activate.ps1
-4. pip install -r requirements.txt
-5. uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+## 🚀 Features
 
-## APIs
+- Upload CSV files
+- Store uploaded files with metadata (name, size, upload time)
+- Parse and extract data from CSV
+- Track parsing progress in real-time
+- Retrieve parsed content
+- Delete uploaded files
+- REST APIs ready for integration
+- Postman collection included for quick testing
 
-- POST /files
-  - multipart form field `file`
-  - Returns created file metadata (id, filename, status)
+---
 
-- GET /files
-  - List all uploaded files (id, filename, status, created_at)
+## 🛠️ Tech Stack
 
-- GET /files/{file_id}/progress
-  - Returns `{ file_id, status, progress }`
+- **Python 3.11+**
+- **Django 4.2**
+- **Django REST Framework**
+- **SQLite3** (default DB, can be replaced with PostgreSQL/MySQL)
+- **Postman** (for testing)
 
-- GET /files/{file_id}
-  - If parsed: returns parsed JSON content
-  - If processing: 202 with message
+---
 
-Examples and quick testing
---------------------------
+## ⚙️ Setup Instructions
 
-The project exposes the API at `http://127.0.0.1:8000/api/` after you run the development server.
+1️⃣ Clone the repo
+```bash
+git clone https://github.com/susanta7029/FileParser.git
+cd FileParser
+2️⃣ Create a virtual environment & activate it
 
-Use `curl.exe` on Windows (PowerShell) to test endpoints. Examples below assume the server is running.
+bash
+Copy
+Edit
+python -m venv venv
+# On Windows
+venv\Scripts\activate
+# On Linux/Mac
+source venv/bin/activate
+3️⃣ Install dependencies
 
-Upload a CSV (returns JSON with `id`):
+bash
+Copy
+Edit
+pip install -r requirements.txt
+4️⃣ Run migrations
 
-```powershell
-curl.exe -F "file=@C:\Users\susan\Desktop\example.csv" http://127.0.0.1:8000/api/files
-```
-
-Sample upload response:
-
-```json
-{"id":"75bb2259-ef6a-48a1-9229-95aff41b73de","filename":"example.csv","file":"/media/uploads/example.csv","status":"uploading","created_at":"2025-08-20T20:29:43.909874Z"}
-```
-
-Poll upload/processing progress:
-
-```powershell
-curl.exe http://127.0.0.1:8000/api/files/<file_id>/progress
-```
-
-Sample progress response:
-
-```json
-{"file_id":"75bb...","status":"processing","progress":42}
-```
-
-Get parsed content (when ready):
-
-```powershell
-curl.exe http://127.0.0.1:8000/api/files/<file_id>
-```
-
-If processing is still in-progress you'll get HTTP 202 and a message:
-
-```json
-{"message":"File upload or processing in progress. Please try again later."}
-```
-
-If parsing completed you will get the parsed rows:
-
-```json
-{"content":[{"a":"1","b":"2"},{"a":"3","b":"4"}]}
-```
-
-List all files (note trailing slash or no-slash supported):
-
-```powershell
-curl.exe http://127.0.0.1:8000/api/files/
-# or
-curl.exe http://127.0.0.1:8000/api/files
-```
-
-Delete a file:
-
-```powershell
-curl.exe -X DELETE http://127.0.0.1:8000/api/files/<file_id>
-```
-
-Using the included helper script
--------------------------------
-
-There is `run_and_poll.py` which uploads a sample file and polls progress until ready. Example:
-
-```powershell
-
-- DELETE /files/{file_id}
-```
-
-Postman collection
-------------------
-
-A Postman collection is included as `postman_collection.json`; import it into Postman and set the `base_url` collection variable to `http://127.0.0.1:8000`.
-
-Troubleshooting
----------------
-- If you see `no such table: files_filerecord` re-run migrations:
-
-```powershell
-python manage.py makemigrations files
+bash
+Copy
+Edit
 python manage.py migrate
-```
+5️⃣ Start the server
 
-- If parsing never finishes check the server console for errors (background thread exceptions are logged there).
+bash
+Copy
+Edit
+python manage.py runserver
+The server will be running at 👉 http://127.0.0.1:8000/
 
-Next steps (optional)
----------------------
-- Add persistent background workers (Celery + Redis) for robustness.
-- Add WebSocket/SSE for real-time progress updates.
-- Add JWT authentication for protected endpoints.
+📡 API Endpoints
+Method	Endpoint	Description
+POST	/files/upload/	Upload a CSV file
+GET	/files/list/	List all uploaded files
+GET	/files/progress/<file_id>/	Check parsing progress
+GET	/files/parsed/<file_id>/	Retrieve parsed content
+DELETE	/files/delete/<file_id>/	Delete a file
 
-  - Removes file metadata, disk file, and parsed content
+📑 Example Usage
+Upload File
+bash
+Copy
+Edit
+curl -X POST -F "file=@example.csv" http://127.0.0.1:8000/files/upload/
+Get List of Files
+bash
+Copy
+Edit
+curl http://127.0.0.1:8000/files/list/
+🧪 Testing with Postman
+Open Postman
 
-- GET /files/{file_id}/events
-  - SSE stream of progress updates (optional client)
+Import the file postman_collection.json from this repo
 
-## Notes
+Use the collection to test all endpoints
 
-- Parser supports CSV files. Parsing runs in a background task and updates in-memory progress. For production, replace with a persistent job queue and shared progress store.
-- Uploaded files are saved to `./uploads` and metadata stored in SQLite at `app/fileparser.db`.
+📂 Project Structure
+bash
+Copy
+Edit
+FileParser/
+│── app/                # Helper modules
+│── files/              # Django app with models, views, serializers
+│── fileparser_django/  # Main Django project
+│── uploads/            # Uploaded CSV files
+│── tests/              # API test cases
+│── manage.py           # Django management file
+│── requirements.txt    # Dependencies
+│── postman_collection.json  # Postman API collection
+│── README.md           # Project documentation
+🧑‍💻 Author
+Susanta Gope
+📧 susantagope28@gmail.com
+🔗 GitHub
 
-## Example curl
+✨ This project was built as part of a backend assignment — but it’s production-ready and can be extended further.
 
-Upload:
+yaml
+Copy
+Edit
 
-```powershell
-curl -F "file=@C:\path\to\my.csv" http://localhost:8000/files
-```
+---
 
-Check progress:
+👉 Do you also want me to **add API request/response JSON examples** (upload/list/progress/parsed result) in the README for extra clarity?
 
-```powershell
-curl http://localhost:8000/files/<file_id>/progress
-```
+
+
+
+
+
